@@ -1,47 +1,231 @@
-<div class="filters">
-  <label nz-checkbox>Empresa 1</label>
-  <label nz-checkbox>Empresa 2</label>
-  <label nz-checkbox>Empresa 3</label>
+<div class="page balance-sheet-accounts list" ngSkipHydration>
 
-  <nz-date-picker [(ngModel)]="selectedDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
-  <button nz-button nzType="primary">Search</button>
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="title">Balance Sheet</h1>
+      <span class="caption">Accounts</span>
+    </div>
+  </div>
+
+  <nz-card>
+    <!-- Filtros superiores -->
+    <div class="header-section">
+      <div class="filters-left">
+        <label nz-checkbox [(ngModel)]="companyFilters.empresa1">Empresa 1</label>
+        <label nz-checkbox [(ngModel)]="companyFilters.empresa2">Empresa 2</label>
+        <label nz-checkbox [(ngModel)]="companyFilters.empresa3">Empresa 3</label>
+      </div>
+
+      <div class="filters-right">
+        <nz-date-picker
+          [(ngModel)]="selectedDate"
+          nzFormat="dd/MM/yyyy"
+          [nzAllowClear]="false">
+        </nz-date-picker>
+
+        <button nz-button nzType="primary" nzSize="large" (click)="onSearch()">
+          SEARCH
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabla principal -->
+    <div style="position: relative">
+
+      <!-- Header de la tabla -->
+      <nz-table>
+        <thead>
+          <tr>
+            <th nzWidth="10%" nzAlign="center" class="expand-collapse-header">
+              <div class="expand-collapse-container">
+                <button
+                  nz-button
+                  nzType="default"
+                  nzSize="small"
+                  class="expand-collapse-button"
+                  (click)="toggleExpandCollapseAll()">
+                  <i nz-icon
+                     [nzType]="isAllExpanded ? 'minus-square' : 'plus-square'"
+                     nzTheme="outline">
+                  </i>
+                </button>
+                {{ isAllExpanded ? "Collapse All" : "Expand All" }}
+              </div>
+            </th>
+            <th nzWidth="12%" nzAlign="center">
+              <small>Full Code</small>
+            </th>
+            <th nzWidth="35%" nzAlign="left" class="custom-table-cell">
+              <small>Name</small>
+            </th>
+            <th nzWidth="20%" nzAlign="center" class="custom-table-cell">
+              <small>Company</small>
+            </th>
+            <th nzWidth="11%" nzAlign="center" class="custom-table-cell">
+              <small>Type</small>
+            </th>
+            <th nzWidth="12%" nzAlign="right" class="custom-table-cell">
+              <small>Amount</small>
+            </th>
+          </tr>
+        </thead>
+      </nz-table>
+
+      <!-- Tabla fija del header -->
+      <nz-table
+        #headerTable
+        id="header"
+        class="header-td"
+        style="position: absolute; z-index: 2; width: calc(100% - 10px)"
+        [nzData]="[0]"
+        [nzFrontPagination]="false"
+        [nzShowPagination]="false"
+        [nzWidthConfig]="['11%', '12%', '35%', '20%', '11%', '12%']">
+        <tbody>
+          @for(item of header; track item.full_code) {
+            <tr [ngClass]="getItemClass(item)">
+              <td></td>
+              <td nzAlign="left" class="custom-table-cell">{{ item.full_code }}</td>
+              <td>{{ item.name }}</td>
+              <td nzAlign="center"></td>
+              <td nzAlign="center" class="custom-table-cell">
+                <nz-tag
+                  [textContent]="item.type"
+                  [nzColor]="getTagColor(item.type!)"
+                  [ngStyle]="{'color': getTagTextColor(item.type!)}">
+                </nz-tag>
+              </td>
+              <td nzAlign="right" class="custom-table-cell">
+                <strong>{{ formatCurrency(item.total) }}</strong>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+
+      <!-- Tabla virtual con scroll -->
+      <nz-table
+        #virtualTable
+        nzTableLayout="fixed"
+        nzSize="small"
+        class="main"
+        [nzVirtualItemSize]="itemSize"
+        [nzFrontPagination]="false"
+        [nzShowPagination]="false"
+        [nzData]="listOfMapData"
+        [nzVirtualMinBufferPx]="600"
+        [nzVirtualMaxBufferPx]="1200"
+        [nzWidthConfig]="['11%', '12%', '35%', '20%', '11%', '12%']"
+        [nzScroll]="{ y: 'calc(100vh - 380px)!important' }"
+        [nzLoading]="isLoading">
+        <tbody>
+          <ng-template nz-virtual-scroll let-data let-index="index">
+            <tr [ngClass]="getItemClass(data!)">
+              <td
+                nzAlign="center"
+                [(nzExpand)]="data.expand"
+                [nzShowExpand]="data.children && data.children?.length > 0"
+                [class]="data.children && data.children?.length > 0 ? 'ant-flex ant-flex-justify-center' : ''"
+                (nzExpandChange)="toggleExpand(data!)">
+              </td>
+              <td nzAlign="left">{{ data.full_code }}</td>
+              <td>{{ data.name }}</td>
+              <td nzAlign="center">{{ data.company || '' }}</td>
+              <td nzAlign="center">
+                <nz-tag
+                  [textContent]="data.type"
+                  [nzColor]="getTagColor(data.type!)"
+                  [ngStyle]="{'color': getTagTextColor(data.type!)}">
+                </nz-tag>
+              </td>
+              <td nzAlign="right">
+                <strong *ngIf="data.amount">{{ formatCurrency(data.amount) }}</strong>
+                <button
+                  nz-button
+                  nzType="default"
+                  nzSize="small"
+                  class="edit-btn"
+                  (click)="edit(data!)"
+                  style="margin-left: 8px;">
+                  <span nz-icon nzType="edit" nzTheme="outline"></span>
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+        </tbody>
+      </nz-table>
+    </div>
+  </nz-card>
 </div>
 
-<nz-collapse>
-  <nz-collapse-panel nzHeader="ATIVO 1" [nzExtra]="totalAtivo1">
-    <nz-collapse>
-      <nz-collapse-panel nzHeader="DISPONIBILIDADE IMEDIATA" [nzExtra]="totalDisponibilidad">
-        <table class="custom-table">
-          <tr *ngFor="let item of disponibilidade">
-            <td>{{ item.nombre }}</td>
-            <td>{{ item.empresa }}</td>
-            <td class="right"></td>
-          </tr>
-        </table>
-      </nz-collapse-panel>
+<!-- Modal de edición -->
+<nz-modal
+  [nzVisible]="openEditModal"
+  nzWidth="45%"
+  nzTitle="Edit Account"
+  (nzOnCancel)="handleCancelNode()">
+  <ng-container *nzModalContent>
+    <nz-form-item style="margin-bottom:0;">
+      <nz-form-label nzFor="path" nzSpan="24" style="padding: 0;">Path</nz-form-label>
+      <nz-form-control class="current-slug">
+        <pre><code>{{currentItem?.full_code_slug}}</code></pre>
+        <span class="clipboard" nz-typography nzCopyable [nzCopyText]="currentItem?.full_code_slug"></span>
+      </nz-form-control>
+    </nz-form-item>
 
-      <nz-collapse-panel nzHeader="TESOURARIA" [nzExtra]="totalTesouraria">
-        <table class="custom-table">
-          <tr *ngFor="let item of tesouraria">
-            <td>{{ item.nombre }}</td>
-            <td>{{ item.empresa }}</td>
-            <td class="right"></td>
-          </tr>
-        </table>
-      </nz-collapse-panel>
-    </nz-collapse>
-  </nz-collapse-panel>
-</nz-collapse>
+    <form nz-form [formGroup]="formGroup" class="relative">
+      <div nz-row>
+        <input type="hidden" formControlName="id">
 
-<!-- Totales dinámicos -->
-<ng-template #totalAtivo1>
-  <span class="total">$6,000,000.00</span>
-</ng-template>
+        <nz-form-item class="mb-2" nz-col [nzSpan]="24">
+          <nz-form-label>Code</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              formControlName="code"
+              (input)="checkAvailable()"
+              [style]="availableCode ? '' : 'border-color: red!important'">
+          </nz-form-control>
+        </nz-form-item>
 
-<ng-template #totalDisponibilidad>
-  <span class="total">$4,500,000.00</span>
-</ng-template>
+        <nz-form-item class="mb-2" nz-col [nzSpan]="24">
+          <nz-form-label>Name</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="name">
+          </nz-form-control>
+        </nz-form-item>
 
-<ng-template #totalTesouraria>
-  <span class="total">$1,500,000.00</span>
-</ng-template>
+        <nz-form-item class="mb-2" nz-col [nzSpan]="12">
+          <nz-form-label nzFor="hidden">Hidden on Reports</nz-form-label>
+          <nz-form-control>
+            <label nz-checkbox formControlName="hidden"></label>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-2" nz-col [nzSpan]="12">
+          <nz-form-label>Expanded on Reports</nz-form-label>
+          <nz-form-control>
+            <label nz-checkbox formControlName="expanded"></label>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      @if (isModalLoading) {
+        <div class="modal-overlay">
+          <nz-spin></nz-spin>
+        </div>
+      }
+    </form>
+  </ng-container>
+
+  <div *nzModalFooter>
+    <button
+      nz-button
+      nzType="primary"
+      (click)="save()"
+      [disabled]="!availableCode || isLoading || isModalLoading">
+      Save
+    </button>
+  </div>
+</nz-modal>

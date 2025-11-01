@@ -1,30 +1,276 @@
-.filters {
+.page.balance-sheet-accounts {
+  padding: 24px;
+  background-color: #f0f2f5;
+  min-height: 100vh;
+
+  .page-header {
+    margin-bottom: 24px;
+
+    .header-content {
+      .title {
+        font-size: 24px;
+        font-weight: 600;
+        color: #262626;
+        margin: 0;
+      }
+
+      .caption {
+        font-size: 14px;
+        color: #8c8c8c;
+      }
+    }
+  }
+}
+
+// Header Section con filtros
+.header-section {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background-color: #fafafa;
+  border-radius: 4px;
+
+  .filters-left {
+    display: flex;
+    gap: 24px;
+
+    label {
+      font-size: 14px;
+      cursor: pointer;
+      transition: color 0.3s;
+
+      &:hover {
+        color: #1890ff;
+      }
+    }
+  }
+
+  .filters-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+
+    nz-date-picker {
+      width: 160px;
+    }
+
+    button {
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+  }
 }
 
-.custom-table {
-  width: 100%;
-  border-collapse: collapse;
+// Expand/Collapse Header
+.expand-collapse-header {
+  .expand-collapse-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+
+    .expand-collapse-button {
+      padding: 0 8px;
+      height: 24px;
+      line-height: 22px;
+    }
+  }
 }
 
-.custom-table td {
-  padding: 8px 16px;
-  border-bottom: 1px solid #ddd;
+// Estilos de tabla
+::ng-deep {
+  .ant-table {
+    font-size: 13px;
+
+    thead > tr > th {
+      background-color: #fafafa;
+      font-weight: 600;
+      color: #262626;
+      padding: 12px 16px;
+      border-bottom: 2px solid #f0f0f0;
+
+      small {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    tbody > tr {
+      transition: background-color 0.3s;
+
+      &:hover {
+        background-color: #f5f9ff;
+      }
+
+      > td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+    }
+  }
+
+  // Niveles de jerarquía
+  .level-0 {
+    background-color: #91b8e8;
+    font-weight: 700;
+
+    &:hover {
+      background-color: #7da5d8 !important;
+    }
+
+    td {
+      color: #262626;
+      font-size: 14px;
+    }
+  }
+
+  .level-1 {
+    background-color: #b3d1f5;
+    font-weight: 600;
+
+    &:hover {
+      background-color: #9fc3eb !important;
+    }
+
+    td {
+      color: #262626;
+      padding-left: 32px !important;
+    }
+  }
+
+  .level-2 {
+    background-color: #ffffff;
+
+    td {
+      color: #595959;
+      padding-left: 48px !important;
+    }
+  }
+
+  // Header fijo
+  .header-td {
+    tbody > tr {
+      background-color: #91b8e8;
+      font-weight: 700;
+
+      td {
+        color: #262626;
+        font-size: 14px;
+        padding: 14px 16px;
+      }
+    }
+  }
+
+  // Tabla principal con scroll
+  .main {
+    margin-top: 54px;
+
+    .ant-table-body {
+      max-height: calc(100vh - 380px) !important;
+    }
+  }
+
+  // Botón de editar
+  .edit-btn {
+    padding: 4px 8px;
+    height: 28px;
+    line-height: 24px;
+    border-color: #d9d9d9;
+
+    &:hover {
+      color: #1890ff;
+      border-color: #1890ff;
+    }
+  }
+
+  // Tags de tipo
+  .ant-tag {
+    margin: 0;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    border-radius: 4px;
+  }
 }
 
-.right {
-  text-align: right;
+// Modal
+::ng-deep {
+  .ant-modal-header {
+    border-bottom: 1px solid #f0f0f0;
+    padding: 16px 24px;
+  }
+
+  .ant-modal-body {
+    padding: 24px;
+  }
+
+  .ant-modal-footer {
+    border-top: 1px solid #f0f0f0;
+    padding: 10px 16px;
+  }
+
+  .current-slug {
+    position: relative;
+    margin-bottom: 16px;
+
+    pre {
+      background-color: #f5f5f5;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      padding: 12px;
+      margin: 0;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #262626;
+    }
+
+    .clipboard {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+    }
+  }
+
+  .mb-2 {
+    margin-bottom: 16px;
+  }
+
+  .modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
 }
 
-.total {
-  font-weight: bold;
-  color: #003366;
-}
+// Responsive
+@media (max-width: 768px) {
+  .header-section {
+    flex-direction: column;
+    gap: 16px;
 
-.nz-collapse-header-text {
-  font-weight: 600;
-  font-size: 15px;
+    .filters-left,
+    .filters-right {
+      width: 100%;
+      flex-direction: column;
+    }
+
+    .filters-right {
+      nz-date-picker,
+      button {
+        width: 100%;
+      }
+    }
+  }
 }
