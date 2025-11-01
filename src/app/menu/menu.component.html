@@ -1,0 +1,47 @@
+<div class="filters">
+  <label nz-checkbox>Empresa 1</label>
+  <label nz-checkbox>Empresa 2</label>
+  <label nz-checkbox>Empresa 3</label>
+
+  <nz-date-picker [(ngModel)]="selectedDate" nzFormat="dd/MM/yyyy"></nz-date-picker>
+  <button nz-button nzType="primary">Search</button>
+</div>
+
+<nz-collapse>
+  <nz-collapse-panel nzHeader="ATIVO 1" [nzExtra]="totalAtivo1">
+    <nz-collapse>
+      <nz-collapse-panel nzHeader="DISPONIBILIDADE IMEDIATA" [nzExtra]="totalDisponibilidad">
+        <table class="custom-table">
+          <tr *ngFor="let item of disponibilidade">
+            <td>{{ item.nombre }}</td>
+            <td>{{ item.empresa }}</td>
+            <td class="right"></td>
+          </tr>
+        </table>
+      </nz-collapse-panel>
+
+      <nz-collapse-panel nzHeader="TESOURARIA" [nzExtra]="totalTesouraria">
+        <table class="custom-table">
+          <tr *ngFor="let item of tesouraria">
+            <td>{{ item.nombre }}</td>
+            <td>{{ item.empresa }}</td>
+            <td class="right"></td>
+          </tr>
+        </table>
+      </nz-collapse-panel>
+    </nz-collapse>
+  </nz-collapse-panel>
+</nz-collapse>
+
+<!-- Totales dinámicos -->
+<ng-template #totalAtivo1>
+  <span class="total">$6,000,000.00</span>
+</ng-template>
+
+<ng-template #totalDisponibilidad>
+  <span class="total">$4,500,000.00</span>
+</ng-template>
+
+<ng-template #totalTesouraria>
+  <span class="total">$1,500,000.00</span>
+</ng-template>
